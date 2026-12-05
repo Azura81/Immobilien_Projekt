@@ -11,6 +11,16 @@ build/
 venv/
 env/
 
+# Video & temporary processing directories
+temp_uploads/
+output_videos/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.gif
+
 # IDE & OS
 .vscode/
 .idea/

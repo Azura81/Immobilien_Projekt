@@ -209,8 +209,13 @@ def get_ffmpeg_info_cached() -> FFmpegInfo:
 
 
 @st.cache_data(show_spinner=False)
-def inspect_video_cached(raw_bytes: bytes, filename: str, ffmpeg_exe: str) -> VideoMetadata:
-    return inspect_video_bytes(raw_bytes, filename, ffmpeg_exe=ffmpeg_exe)
+def inspect_video_cached(
+    _raw_bytes: bytes,
+    file_id: str,
+    filename: str,
+    ffmpeg_exe: str,
+) -> VideoMetadata:
+    return inspect_video_bytes(_raw_bytes, filename, ffmpeg_exe=ffmpeg_exe)
 
 
 def init_session_state() -> None:
@@ -659,7 +664,8 @@ def render_video_studio(ffmpeg_info: FFmpegInfo, options: dict[str, object]) -> 
         for idx, file_obj in enumerate(uploaded_videos):
             raw_bytes = file_obj.getvalue()
             input_videos.append(InputVideoData(filename=file_obj.name, data=raw_bytes))
-            meta = inspect_video_cached(raw_bytes, file_obj.name, ffmpeg_info.executable)
+            file_key = getattr(file_obj, "file_id", f"{file_obj.name}_{len(raw_bytes)}")
+            meta = inspect_video_cached(raw_bytes, file_key, file_obj.name, ffmpeg_info.executable)
 
             with cols[idx % len(cols)]:
                 with st.container(border=True):
@@ -676,7 +682,8 @@ def render_video_studio(ffmpeg_info: FFmpegInfo, options: dict[str, object]) -> 
                         f"`{fps_text}` · {meta.video_codec} · {audio_text} · "
                         f"{format_file_size(meta.size_bytes)}"
                     )
-                    with st.expander("▶️ Original-Vorschau abspielen", expanded=(len(uploaded_videos) == 1)):
+                    auto_expand_preview = len(uploaded_videos) == 1 and meta.size_bytes <= 150 * 1024 * 1024
+                    with st.expander("▶️ Original-Vorschau abspielen", expanded=auto_expand_preview):
                         st.video(raw_bytes)
     else:
         st.info("Ziehe ein oder mehrere Videos (.mp4, .mov, .avi, .mkv, .webm) in das Upload-Feld oben.")

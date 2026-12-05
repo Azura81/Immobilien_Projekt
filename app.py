@@ -140,6 +140,9 @@ CUSTOM_CSS = """
         padding: 0.75rem 1rem;
         font-size: 0.94rem;
     }
+    [data-testid="stMetricValue"] {
+        font-size: 1.5rem;
+    }
 </style>
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
@@ -198,7 +201,7 @@ def render_preview_card(asset: ProcessedAsset, card_index: int) -> None:
         unsafe_allow_html=True,
     )
     st.download_button(
-        label="Einzeln herunterladen",
+        label="⬇️ Download",
         data=asset.data,
         file_name=asset.filename,
         mime=mime,
